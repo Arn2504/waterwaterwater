@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Billing</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 100%);
+            --primary: #55e4d8;
+            --primary-hover: #0f766e;
+            --secondary: #0284c7;
+            --dark-text: #1e293b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--dark-text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(13, 148, 136, 0.15);
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.75rem;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: #f8fafc;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        .counter-badge {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-generate {
+            background-color: var(--primary);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-generate:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-clear {
+            background-color: #e2e8f0;
+            color: #475569;
+            flex: 1;
+        }
+
+        .btn-clear:hover {
+            background-color: #cbd5e1;
+        }
+
+        .receipt-card {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px dashed #cbd5e1;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .receipt-title {
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #475569;
+            margin: 0;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .receipt-row.total {
+            border-top: 1px solid #cbd5e1;
+            margin-top: 12px;
+            padding-top: 12px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>Water Billing Statement</h1>
+        <div class="subtitle">Billing Portal</div>
+        
+        <div class="counter-badge">
+            Transactions Processed: <span id="transCount">0</span>
+        </div>
+
+        <form id="billingForm">
+            <label for="custName">Customer Name</label>
+            <input type="text" id="custName" required placeholder="Enter full name">
+
+            <label for="consumption">Water Consumption (Cubic Meter)</label>
+            <input type="number" id="consumption" min="0" required placeholder="e.g., 45">
+
+            <label for="custType">Customer Type</label>
+            <select id="custType">
+                <option value="Regular">Regular</option>
+                <option value="Senior Citizen">Senior Citizen</option>
+                <option value="Solo Parent">Solo Parent</option>
+            </select>
+
+            <div class="button-row">
+                <button type="submit" class="btn-generate">Generate Bill</button>
+                <button type="button" id="clearBtn" class="btn-clear">Clear Form</button>
+            </div>
+        </form>
+
+        <div class="receipt-card" id="receiptBlock">
+            <div class="receipt-header">
+                <p class="receipt-title">WATER BILLING STATEMENT</p>
+                <small id="receiptDate"></small>
+            </div>
+            <div class="receipt-row"><span>Customer Name:</span> <span id="outName" style="font-weight:600;"></span></div>
+            <div class="receipt-row"><span>Customer Type:</span> <span id="outType"></span></div>
+            <div class="receipt-row"><span>Water Usage:</span> <span id="outUsage"></span></div>
+            <div class="receipt-row"><span>Rate Base:</span> <span id="outRate"></span></div>
+            <div class="receipt-row"><span>Gross Amount:</span> <span id="outAmount"></span></div>
+            <div class="receipt-row" style="color: #dc2626;"><span>Discount Applied:</span> <span id="outDiscount"></span></div>
+            <div class="receipt-row total"><span>TOTAL BILL:</span> <span id="outTotal"></span></div>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwe5m0ISYRtFUvEq1mbDOSZouVNyaFPZ5r8FA28RBEVurwaiplwxle6eijBZBng_t0H/exec";
+
+        let totalTransactions = 0;
+
+        document.getElementById('billingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('custName').value.trim();
+            const consumption = parseFloat(document.getElementById('consumption').value);
+            const type = document.getElementById('custType').value; 
+
+            if (!name || isNaN(consumption) || consumption < 0) return;
+
+            let rate = 0;
+            if (consumption <= 20) { rate = 25.00; }
+            else if (consumption <= 40) { rate = 35.00; }
+            else if (consumption <= 60) { rate = 45.00; }
+            else { rate = 60.00; }
+
+            const grossAmount = consumption * rate;
+
+            let discountPercent = 0;
+            if (type === "Senior Citizen") { discountPercent = 0.25; }
+            else if (type === "Solo Parent") { discountPercent = 0.15; }
+
+            const discountAmount = grossAmount * discountPercent;
+            const totalBill = grossAmount - discountAmount;
+
+            totalTransactions++;
+            document.getElementById('transCount').innerText = totalTransactions;
+
+            document.getElementById('receiptDate').innerText = new Date().toLocaleString();
+            document.getElementById('outName').innerText = name;
+            document.getElementById('outType').innerText = type;
+            document.getElementById('outUsage').innerText = consumption + " cu.m";
+            document.getElementById('outRate').innerText = "₱" + rate.toFixed(2) + " / cu.m";
+            document.getElementById('outAmount').innerText = "₱" + grossAmount.toFixed(2);
+            document.getElementById('outDiscount').innerText = "- ₱" + discountAmount.toFixed(2);
+            document.getElementById('outTotal').innerText = "₱" + totalBill.toFixed(2);
+
+            document.getElementById('receiptBlock').style.display = "block";
+
+            const payload = new FormData();
+            payload.append("Customer_Name", name);
+            payload.append("Water_Consumption", consumption);
+            payload.append("Customer_Type", type);
+            payload.append("Rate", rate);
+            payload.append("Gross_Amount", grossAmount);
+            payload.append("Discount", discountAmount);
+            payload.append("Total_Bill", totalBill);
+
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: payload,
+                mode: "no-cors"
+            })
+            .then(() => console.log("Success"))
+            .catch(err => console.error(err));
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('custName').value = "";
+            document.getElementById('consumption').value = "";
+            document.getElementById('custType').selectedIndex = 0;
+            document.getElementById('receiptBlock').style.display = "none";
+        });
+    </script>
+</body>
+</html>
